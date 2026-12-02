@@ -144,11 +144,23 @@ class HindiFemaleTts(private val context: Context) {
                     val output = File(destinationRoot, entry.name)
                     val canonicalRoot = destinationRoot.canonicalFile
                     val canonicalOutput = output.canonicalFile
-                    if (!canonicalOutput.path.startsWith(canonicalRoot.path + File.separator)) throw SecurityException("Unsafe archive path")
-                    if (entry.isDirectory) canonicalOutput.mkdirs()
-                    else {
+                    if (!canonicalOutput.path.startsWith(canonicalRoot.path + File.separator)) {
+                        throw SecurityException("Unsafe archive path")
+                    }
+                    if (entry.isDirectory) {
+                        canonicalOutput.mkdirs()
+                    } else {
                         canonicalOutput.parentFile?.mkdirs()
-                        FileOutputStream(canonicalOutput).use { out -> tar.copyTo(out) }
+                        FileOutputStream(canonicalOutput).use { out ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                // Read only the current TAR entry. copyTo() would consume
+                                // the remaining archive and skip every following model file.
+                                val count = tar.read(buffer)
+                                if (count < 0) break
+                                out.write(buffer, 0, count)
+                            }
+                        }
                     }
                     entry = tar.nextTarEntry
                 }

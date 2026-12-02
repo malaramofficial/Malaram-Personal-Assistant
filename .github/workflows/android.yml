@@ -3,6 +3,8 @@ name: Android APK Build
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -48,7 +50,7 @@ jobs:
           sp = spm.SentencePieceProcessor(model_file=model)
           pieces = sp.encode("HELLO ASSISTANT", out_type=str)
           with open(output, "w", encoding="utf-8") as f:
-              f.write(" ".join(pieces) + "\n")
+              f.write(" ".join(pieces) + "\\n")
           print("Keyword pieces:", " ".join(pieces))
           PY
 
